@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaved Ice Tower Game</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+        canvas {
+            background-color: #cfefff;
+            border: 2px solid #000;
+        }
+        .instructions {
+            position: absolute;
+            top: 10px;
+            text-align: center;
+            width: 100%;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="instructions">
+        <h1>Shaved Ice Tower Game</h1>
+        <p>Player 1: Press 'D' to drop ice. | Player 2: Press 'L' to drop ice.</p>
+        <p id="heightInfo">Tower Height: Player 1: 0m, Player 2: 0m</p>
+    </div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script src="ice.js"></script>
+</body>
+</html>

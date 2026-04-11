@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Princess Coloring Game</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 2px solid #ccc;
+            margin-top: 20px;
+        }
+        .color-picker {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .color-button {
+            width: 30px;
+            height: 30px;
+            margin: 5px;
+            border: 1px solid #000;
+            cursor: pointer;
+        }
+        #image-upload {
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Princess Coloring Game</h1>
+    
+    <input type="file" id="image-upload" accept="image/*">
+    <canvas id="coloring-canvas" width="500" height="600"></canvas>
+    
+    <div class="color-picker">
+        <div class="color-button" style="background-color: red;" onclick="selectColor('red')"></div>
+        <div class="color-button" style="background-color: blue;" onclick="selectColor('blue')"></div>
+        <div class="color-button" style="background-color: green;" onclick="selectColor('green')"></div>
+        <div class="color-button" style="background-color: yellow;" onclick="selectColor('yellow')"></div>
+        <div class="color-button" style="background-color: purple;" onclick="selectColor('purple')"></div>
+        <div class="color-button" style="background-color: black;" onclick="selectColor('black')"></div>
+        <div class="color-button" style="background-color: pink;" onclick="selectColor('pink')"></div>
+        <div class="color-button" style="background-color: orange;" onclick="selectColor('orange')"></div>
+    </div>
+
+    <script src="princess.js"></script>
+</body>
+</html>

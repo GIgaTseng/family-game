@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon 猜謎遊戲</title>
+    <style>
+        #pokemon-image {
+            width: 200px;
+            height: 200px;
+        }
+        .option-button {
+            display: block;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pokemon 猜謎遊戲</h1>
+    <div>
+        <img id="pokemon-image" src="" alt="Pokemon Image">
+    </div>
+    <div>
+        <button class="option-button" onclick="guess(0)">選項 1</button>
+        <button class="option-button" onclick="guess(1)">選項 2</button>
+        <button class="option-button" onclick="guess(2)">選項 3</button>
+    </div>
+    <div id="timer">Time left: 10</div>
+    <div id="lives">生命: 3</div>
+    <div id="score">得分: 0</div>
+    <script src="pokemon.js"></script>
+</body>
+</html>

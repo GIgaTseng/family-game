@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Game List</title>
+    <style>
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .item {
+            flex: 1 1 calc(50% - 20px);
+            border: 1px solid #ddd;
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; /* 將 center 改為 flex-start */
+        }
+        .item img {
+            align-self: center; /* 新增這行，使圖片保持居中 */
+            max-width: 100%;
+            height: auto;
+            max-height: 150px; /* 限制圖片最大高度 */
+            object-fit: contain; /* 保持圖片比例 */
+        }
+        .item h3 {
+            margin: 10px 0 5px;
+            font-size: 1.2em;
+        }
+        .item p {
+            margin: 0;
+            font-size: 1em;
+            color: #555;
+        }
+        .item a {
+            text-decoration: none;
+            color: inherit;
+        }
+        .welcome {
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="welcome">Welcome to Family Game</h1>
+    
+    <div class="container">
+        <div class="item">
+            <a href="/games/snake/snake_double.html">
+                <img src="/image/snake.png" alt="Snake Game (Double Player)">
+                <h3>Snake Game (貪食蛇雙人)</h3>
+                <p>A classic snake game with two-player mode. Players control snakes to eat food while avoiding collisions with walls and their own bodies.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/prime/prime.html">
+                <img src="/image/prime.png" alt="Find Prime Numbers (Single Player)">
+                <h3>Find Prime Numbers (找質數單人)</h3>
+                <p>An educational game where players need to identify all prime numbers within a given range. Perfect for solo play.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/ice/ice.html">
+                <img src="/image/ice.png" alt="Ice Block Stacking (Double Player)">
+                <h3>Ice Block Stacking (冰塊疊高高雙人)</h3>
+                <p>A two-player cooperative game where players work together to stack ice blocks as high as possible. Tests hand-eye coordination.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/flag/flag.html">
+                <img src="/image/flag.png" alt="Guess the Flag (Single Player)">
+                <h3>Guess the Flag (猜國旗單人)</h3>
+                <p>A knowledge-based game where players guess the correct flag based on given hints. Great for improving geography knowledge.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/pokemon/pokemon.html">
+                <img src="/image/pokemon.png" alt="Guess the Pokemon (Single Player)">
+                <h3>Guess the Pokemon (猜猜寶可夢單人)</h3>
+                <p>A fun game where players identify Pokemon characters based on images. Perfect for Pokemon enthusiasts.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/tetris/tetris.html">
+                <img src="/image/tetris.png" alt="Tetris (Single Player)">
+                <h3>Tetris (俄羅斯方塊單人)</h3>
+                <p>A classic Tetris game where players control different shaped blocks to stack and clear rows. Tests player's reaction speed and strategic thinking.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/princess/princess.html">
+                <img src="/image/princess.png" alt="Princess Coloring (Single Player)">
+                <h3>Princess Coloring (公主塗色單人)</h3>
+                <p>Upload image files and enjoy the freedom of coloring. Perfect for players who love creativity and art.</p>
+            </a>
+        </div>
+        <div class="item">
+            <a href="/games/fight/pon.html">
+                <img src="/image/pon.png" alt="Minecraft Pokemon Shooting (Double Player)">
+                <h3>Minecraft Pokemon Shooting (麥塊寶可夢射擊雙人)</h3>
+                <p>A shooting game combining Minecraft style with Pokemon elements. Two players can participate simultaneously in battles, testing accuracy and reaction speed. Perfect for players who enjoy competitive and cooperative gameplay.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

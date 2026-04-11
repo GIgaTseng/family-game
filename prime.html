@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess Prime Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        #number {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .button-container {
+            display: flex;
+            gap: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        #score, #timer, #wrong-guesses {
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Is it a Prime Number?</h1>
+    <div id="number">?</div>
+    <div class="button-container">
+        <button id="prime-btn">Prime</button>
+        <button id="not-prime-btn">Not Prime</button>
+    </div>
+    <div id="score">Score: 0</div>
+    <div id="timer">Time Left: 10</div>
+    <div id="wrong-guesses">Wrong Guesses: 0</div>
+    <script src="prime.js"></script>
+</body>
+</html>
