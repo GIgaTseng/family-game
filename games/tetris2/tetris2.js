@@ -350,7 +350,7 @@ function release(action) {
 const KEYS = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
     ArrowDown: 'soft', KeyS: 'soft', ArrowUp: 'hard', KeyW: 'hard', Space: 'hard',
-    KeyX: 'cw', KeyJ: 'cw', KeyZ: 'ccw', KeyK: 'ccw',
+    KeyX: 'cw', KeyK: 'cw', KeyZ: 'ccw', KeyJ: 'ccw',
     KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold',
 };
 
