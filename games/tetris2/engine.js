@@ -60,6 +60,14 @@ const BASE_SCORE = {
     mini: [100, 200, 400],
     full: [400, 800, 1200, 1600],
 };
+// 對戰時送給對手的垃圾行數，索引是消除行數
+const ATTACK = {
+    none: [0, 0, 1, 2, 4],
+    mini: [0, 0, 1],
+    full: [0, 2, 4, 6],
+};
+const COMBO_ATTACK = [0, 0, 1, 1, 2, 2, 3, 3, 4];
+const MAX_GARBAGE = 8;  // 一次最多升起幾行
 const CLEAR_NAMES = ['', 'Single', 'Double', 'Triple', 'Tetris'];
 
 class Game {
@@ -67,6 +75,8 @@ class Game {
         this.random = random;
         this.onClear = () => {};
         this.onLock = () => {};
+        this.onAttack = () => {};
+        this.garbage = [];  // 等著升起的垃圾，每個數字是一次攻擊的行數
         this.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         this.queue = [];
         this.hold = null;
@@ -222,11 +232,41 @@ class Game {
         if (rows.length) {
             this.clearing = { rows, time: 0 };
             this.piece = null;
-        } else if (cells.every(([, y]) => y < HIDDEN)) {
+        } else if (cells.every(([, y]) => y < HIDDEN) || !this.raiseGarbage()) {
             this.over = true;
         } else {
             this.spawn();
         }
+    }
+
+    get pendingGarbage() { return this.garbage.reduce((sum, lines) => sum + lines, 0); }
+
+    // 攻擊先抵銷自己等著升起的垃圾，剩下的才送給對手
+    attack(lines) {
+        while (lines > 0 && this.garbage.length) {
+            const cancelled = Math.min(lines, this.garbage[0]);
+            lines -= cancelled;
+            this.garbage[0] -= cancelled;
+            if (!this.garbage[0]) this.garbage.shift();
+        }
+        if (lines > 0) this.onAttack(lines);
+    }
+
+    // 垃圾從底部升起，同一次攻擊的缺口在同一欄。方塊被頂出最上面時回傳 false
+    raiseGarbage() {
+        let room = MAX_GARBAGE;
+        while (room > 0 && this.garbage.length) {
+            const lines = Math.min(room, this.garbage[0]);
+            const hole = Math.floor(Math.random() * COLS);
+            for (let i = 0; i < lines; i++) {
+                if (this.board.shift().some(Boolean)) return false;
+                this.board.push(Array.from({ length: COLS }, (_, x) => (x === hole ? null : 'G')));
+            }
+            room -= lines;
+            this.garbage[0] -= lines;
+            if (!this.garbage[0]) this.garbage.shift();
+        }
+        return true;
     }
 
     award(spin, count) {
@@ -240,6 +280,8 @@ class Game {
             this.backToBack = difficult;
             this.combo++;
             points += 50 * this.combo * level;
+            const comboAttack = COMBO_ATTACK[Math.min(this.combo, COMBO_ATTACK.length - 1)];
+            this.attack(ATTACK[spin][count] + (bonus ? 1 : 0) + comboAttack);
         } else {
             this.combo = -1;
         }

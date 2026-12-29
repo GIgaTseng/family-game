@@ -173,16 +173,20 @@ class Music {
         this.track = null;
     }
 
-    // 必須由點擊或按鍵觸發，否則瀏覽器會擋住聲音
+    // 對戰是由伺服器決定何時開始，所以要先在點擊時啟用聲音
+    unlock() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext && !this.ctx) this.ctx = new AudioContext();
+        if (this.ctx) this.ctx.resume();
+    }
+
+    // 必須由點擊或按鍵觸發（或先呼叫過 unlock），否則瀏覽器會擋住聲音
     play(id) {
         // 換曲子時從頭播放
         if (this.track !== TRACKS[id]) this.stop();
         this.track = TRACKS[id];
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        if (!this.ctx) this.ctx = new AudioContext();
-        this.ctx.resume();
-        if (this.timer) return;
+        this.unlock();
+        if (!this.ctx || this.timer) return;
         if (!this.output) {
             this.output = this.ctx.createGain();
             this.output.gain.value = 0.5;

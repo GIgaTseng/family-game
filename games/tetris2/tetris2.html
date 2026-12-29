@@ -83,10 +83,30 @@
             text-align: center;
             background: rgba(13, 10, 24, .88);
         }
-        #overlay[hidden] { display: none; }
-        #overlay h1 { font-size: 24px; margin: 0; }
+        #overlay[hidden], #overlay [hidden] { display: none; }
+        #overlay button { font-size: 16px; padding: 10px 16px; }
+        #join { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 220px; }
+        #name {
+            width: 100%;
+            padding: 10px;
+            font: inherit;
+            font-size: 16px;  /* 小於 16px 時 iPhone 會自動放大畫面 */
+            text-align: center;
+            color: #f2effa;
+            background: #241d3d;
+            border: 1px solid #6a58a8;
+            border-radius: 8px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        #overlay h1 { font-size: 24px; margin: 0; overflow-wrap: anywhere; }
         #overlay p { font-size: 14px; line-height: 1.6; margin: 0; color: #d3caea; white-space: pre-line; }
-        #start { background: #a63fd6; font-size: 18px; font-weight: 600; padding: 12px 24px; }
+        #overlay #start, #join button { background: #a63fd6; font-weight: 600; }
+        #rival { display: none; }
+        #rivalName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #rivalBoard { background: #0d0a18; border-radius: 3px; box-shadow: 0 0 0 1px #40356a; }
+        body.versus #rival { display: block; }
+        body.versus #keys { display: none; }
         #keys { font-size: 13px; line-height: 1.5; color: #a99cce; }
         #keys b { display: block; color: #f2effa; font-weight: 600; }
         /* 觸控按鈕：左邊十字鈕，右邊兩顆旋轉鈕（右上順時針、左下逆時針） */
@@ -202,11 +222,18 @@
             <div id="overlay">
                 <h1 id="title">Tetris T-Spin</h1>
                 <p id="message"></p>
-                <button id="start">開始遊戲</button>
+                <form id="join">
+                    <input id="name" maxlength="12" placeholder="你的名字" aria-label="你的名字" autocomplete="nickname">
+                    <button>進入等待室</button>
+                </form>
+                <button id="start">單人遊戲</button>
+                <button id="versus">線上對戰</button>
+                <button id="back">回選單</button>
             </div>
         </div>
         <div class="side">
             <div><div class="label">下一個</div><canvas id="next"></canvas></div>
+            <div id="rival"><div class="label" id="rivalName"></div><canvas id="rivalBoard"></canvas></div>
             <div id="keys">
                 <b>← → / A D</b>移動
                 <b>↓ / S</b>加速下降
@@ -237,6 +264,7 @@
     <script src="engine.js"></script>
     <script src="music.js"></script>
     <script src="sound.js"></script>
+    <script src="versus.js"></script>
     <script src="tetris2.js"></script>
 </body>
 </html>
