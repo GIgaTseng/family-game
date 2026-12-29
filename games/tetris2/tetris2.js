@@ -349,9 +349,9 @@ function release(action) {
 // 用 e.code 而不是 e.key，注音輸入法開著時也能操作
 const KEYS = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-    ArrowDown: 'soft', KeyS: 'soft', ArrowUp: 'hard', KeyW: 'hard', Space: 'hard',
+    ArrowDown: 'soft', KeyS: 'soft', ArrowUp: 'hard', KeyW: 'hard',
     KeyX: 'cw', KeyK: 'cw', KeyZ: 'ccw', KeyJ: 'ccw',
-    KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold',
+    Space: 'hold', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold',
 };
 
 document.addEventListener('keydown', e => {
