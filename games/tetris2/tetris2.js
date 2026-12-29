@@ -11,8 +11,12 @@ const nextCanvas = $('next');
 const holdCanvas = $('hold');
 
 const music = new Music();
-let musicOn = true;
-try { musicOn = localStorage.getItem(MUSIC_KEY) !== 'off'; } catch { /* 使用預設值 */ }
+const MUSIC_CHOICES = [...Object.keys(TRACKS), 'off'];
+let musicChoice = MUSIC_CHOICES[0];
+try {
+    const saved = localStorage.getItem(MUSIC_KEY);
+    if (MUSIC_CHOICES.includes(saved)) musicChoice = saved;
+} catch { /* 使用預設值 */ }
 
 let game = new Game();
 let state = 'ready';  // ready、playing、paused、over
@@ -161,16 +165,16 @@ function setState(next) {
 }
 
 function updateMusic() {
-    $('music').textContent = `音樂：${musicOn ? '開' : '關'}`;
-    $('music').setAttribute('aria-pressed', musicOn);
-    if (state === 'playing' && musicOn) music.play();
+    $('music').textContent = `音樂：${musicChoice === 'off' ? '關' : TRACKS[musicChoice].name}`;
+    if (state === 'playing' && musicChoice !== 'off') music.play(musicChoice);
     else if (state === 'over') music.stop();
     else music.pause();
 }
 
-function toggleMusic() {
-    musicOn = !musicOn;
-    try { localStorage.setItem(MUSIC_KEY, musicOn ? 'on' : 'off'); } catch { /* 無法儲存就只在這次有效 */ }
+// 依序切換：經典、街機、關
+function nextMusic() {
+    musicChoice = MUSIC_CHOICES[(MUSIC_CHOICES.indexOf(musicChoice) + 1) % MUSIC_CHOICES.length];
+    try { localStorage.setItem(MUSIC_KEY, musicChoice); } catch { /* 無法儲存就只在這次有效 */ }
     updateMusic();
     $('music').blur();
 }
@@ -228,7 +232,7 @@ document.addEventListener('keydown', e => {
         return;
     }
     if (e.code === 'KeyM') {
-        if (!e.repeat) toggleMusic();
+        if (!e.repeat) nextMusic();
         return;
     }
     const action = KEYS[e.code];
@@ -300,7 +304,7 @@ dpad.addEventListener('contextmenu', e => e.preventDefault());
 
 $('start').addEventListener('click', startOrResume);
 $('pause').addEventListener('click', togglePause);
-$('music').addEventListener('click', toggleMusic);
+$('music').addEventListener('click', nextMusic);
 window.addEventListener('blur', () => { if (state === 'playing') setState('paused'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') setState('paused'); });
 window.addEventListener('resize', layout);
