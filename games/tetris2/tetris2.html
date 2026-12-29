@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tetris T-Spin 新版俄羅斯方塊</title>
+    <link rel="icon" href="/image/tetris2.svg" type="image/svg+xml">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: #171326;
+            color: #f2effa;
+            font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        header {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header a { color: #c9bfe8; text-decoration: none; font-size: 15px; padding: 8px 0; }
+        header button { font-size: 14px; padding: 7px 12px; }
+        button {
+            font-family: inherit;
+            color: #f2effa;
+            background: #352c55;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active, button.on { background: #5a4a92; }
+        button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
+        #game { display: flex; justify-content: center; gap: 10px; }
+        .side { flex: none; width: 104px; display: flex; flex-direction: column; gap: 14px; }
+        .label { font-size: 13px; color: #a99cce; }
+        .value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .side canvas { display: block; width: 100%; }
+        #stage { position: relative; }
+        #board { display: block; border-radius: 4px; background: #0d0a18; box-shadow: 0 0 0 2px #40356a; }
+        #popup {
+            position: absolute;
+            left: 0; right: 0; top: 22%;
+            text-align: center;
+            font-weight: 800;
+            font-size: 24px;
+            line-height: 1.25;
+            white-space: pre-line;
+            text-shadow: 0 2px 8px #000, 0 0 2px #000;
+            pointer-events: none;
+            opacity: 0;
+        }
+        #popup.show { animation: pop 1.4s ease-out; }
+        #popup.tspin { color: #e2a4ff; }
+        @keyframes pop {
+            0% { opacity: 0; transform: scale(.7); }
+            12%, 65% { opacity: 1; transform: none; }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            @keyframes pop { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+        }
+        #overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 12px;
+            text-align: center;
+            background: rgba(13, 10, 24, .88);
+        }
+        #overlay[hidden] { display: none; }
+        #overlay h1 { font-size: 24px; margin: 0; }
+        #overlay p { font-size: 14px; line-height: 1.6; margin: 0; color: #d3caea; white-space: pre-line; }
+        #start { background: #a63fd6; font-size: 18px; font-weight: 600; padding: 12px 24px; }
+        #keys { font-size: 13px; line-height: 1.5; color: #a99cce; }
+        #keys b { display: block; color: #f2effa; font-weight: 600; }
+        #touch { display: none; width: 100%; max-width: 460px; padding: 10px 10px 14px; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+        #touch button { height: 56px; font-size: 16px; font-weight: 600; }
+        #touch .drop { background: #a63fd6; }
+        #touch [data-act=soft] { grid-column: span 2; }
+        @media (pointer: coarse), (max-width: 600px) {
+            #touch { display: grid; }
+            #keys { display: none; }
+        }
+        @media (max-width: 600px) {
+            #game { gap: 6px; }
+            .side { width: 58px; }
+            .value { font-size: 15px; }
+            .label { font-size: 12px; }
+            #popup { font-size: 19px; }
+            #overlay h1 { font-size: 20px; }
+        }
+        /* 手機橫放：按鈕放到盤面兩側 */
+        @media (max-height: 500px) {
+            .side { width: 58px; gap: 5px; }
+            .value { font-size: 14px; }
+            .label { font-size: 12px; }
+            #keys { display: none; }
+            #popup { font-size: 16px; }
+            #overlay { gap: 8px; }
+            #overlay h1 { font-size: 18px; }
+            #overlay p { font-size: 12px; }
+            #touch {
+                position: fixed;
+                left: 0; right: 0; bottom: 0;
+                max-width: none;
+                grid-template-columns: 84px 84px 1fr 84px 84px;
+                pointer-events: none;
+            }
+            #touch button { pointer-events: auto; font-size: 15px; }
+            #touch [data-act=left] { grid-area: 2 / 1; }
+            #touch [data-act=right] { grid-area: 2 / 2; }
+            #touch [data-act=soft] { grid-area: 3 / 1 / auto / span 2; }
+            #touch [data-act=hold] { grid-area: 1 / 4 / auto / span 2; }
+            #touch [data-act=ccw] { grid-area: 2 / 4; }
+            #touch [data-act=cw] { grid-area: 2 / 5; }
+            #touch [data-act=hard] { grid-area: 3 / 4 / auto / span 2; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">← 回首頁</a>
+        <button id="pause">暫停</button>
+    </header>
+
+    <div id="game">
+        <div class="side">
+            <div><div class="label">保留</div><canvas id="hold"></canvas></div>
+            <div><div class="label">分數</div><div class="value" id="score">0</div></div>
+            <div><div class="label">最高分</div><div class="value" id="best">0</div></div>
+            <div><div class="label">等級</div><div class="value" id="level">1</div></div>
+            <div><div class="label">行數</div><div class="value" id="lines">0</div></div>
+            <div><div class="label">T-Spin</div><div class="value" id="tspins">0</div></div>
+        </div>
+        <div id="stage">
+            <canvas id="board"></canvas>
+            <div id="popup" aria-live="polite"></div>
+            <div id="overlay">
+                <h1 id="title">Tetris T-Spin</h1>
+                <p id="message"></p>
+                <button id="start">開始遊戲</button>
+            </div>
+        </div>
+        <div class="side">
+            <div><div class="label">下一個</div><canvas id="next"></canvas></div>
+            <div id="keys">
+                <b>← → / A D</b>移動
+                <b>↓ / S</b>加速下降
+                <b>空白鍵 / W</b>快速落下
+                <b>↑ / X / J</b>右轉
+                <b>Z / K</b>左轉
+                <b>C / Shift</b>保留
+                <b>P / Esc</b>暫停
+            </div>
+        </div>
+    </div>
+
+    <div id="touch">
+        <button data-act="hold">保留</button>
+        <button data-act="ccw">↺ 左轉</button>
+        <button data-act="cw">↻ 右轉</button>
+        <button data-act="hard" class="drop">快速落下</button>
+        <button data-act="left" aria-label="左移">←</button>
+        <button data-act="right" aria-label="右移">→</button>
+        <button data-act="soft">↓ 加速下降</button>
+    </div>
+
+    <script src="engine.js"></script>
+    <script src="tetris2.js"></script>
+</body>
+</html>
