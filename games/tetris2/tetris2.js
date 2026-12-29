@@ -3,11 +3,16 @@ const COLORS = { I: '#35c9e8', J: '#4a78f0', L: '#f59a32', O: '#f2cf3a', S: '#56
 const REPEAT_DELAY = 160;  // 按住左右鍵多久後開始連續移動
 const REPEAT_RATE = 40;
 const BEST_KEY = 'tetris2-best';
+const MUSIC_KEY = 'tetris2-music';
 
 const $ = id => document.getElementById(id);
 const boardCanvas = $('board');
 const nextCanvas = $('next');
 const holdCanvas = $('hold');
+
+const music = new Music();
+let musicOn = true;
+try { musicOn = localStorage.getItem(MUSIC_KEY) !== 'off'; } catch { /* 使用預設值 */ }
 
 let game = new Game();
 let state = 'ready';  // ready、playing、paused、over
@@ -136,6 +141,7 @@ function setState(next) {
     state = next;
     direction = 0;
     game.softDrop = false;
+    updateMusic();
     $('overlay').hidden = state === 'playing';
     $('pause').textContent = state === 'paused' ? '繼續' : '暫停';
     $('pause').style.visibility = state === 'playing' || state === 'paused' ? 'visible' : 'hidden';
@@ -152,6 +158,21 @@ function setState(next) {
         $('start').textContent = '再玩一次';
     }
     draw();
+}
+
+function updateMusic() {
+    $('music').textContent = `音樂：${musicOn ? '開' : '關'}`;
+    $('music').setAttribute('aria-pressed', musicOn);
+    if (state === 'playing' && musicOn) music.play();
+    else if (state === 'over') music.stop();
+    else music.pause();
+}
+
+function toggleMusic() {
+    musicOn = !musicOn;
+    try { localStorage.setItem(MUSIC_KEY, musicOn ? 'on' : 'off'); } catch { /* 無法儲存就只在這次有效 */ }
+    updateMusic();
+    $('music').blur();
 }
 
 function startOrResume() {
@@ -204,6 +225,10 @@ document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyP' || e.code === 'Escape') {
         if (!e.repeat) togglePause();
+        return;
+    }
+    if (e.code === 'KeyM') {
+        if (!e.repeat) toggleMusic();
         return;
     }
     const action = KEYS[e.code];
@@ -275,6 +300,7 @@ dpad.addEventListener('contextmenu', e => e.preventDefault());
 
 $('start').addEventListener('click', startOrResume);
 $('pause').addEventListener('click', togglePause);
+$('music').addEventListener('click', toggleMusic);
 window.addEventListener('blur', () => { if (state === 'playing') setState('paused'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') setState('paused'); });
 window.addEventListener('resize', layout);

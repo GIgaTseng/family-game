@@ -178,7 +178,10 @@
 <body>
     <header>
         <a href="/">← 回首頁</a>
-        <button id="pause">暫停</button>
+        <div>
+            <button id="music" aria-pressed="true">音樂：開</button>
+            <button id="pause">暫停</button>
+        </div>
     </header>
 
     <div id="game">
@@ -209,6 +212,7 @@
                 <b>Z / K</b>逆時針轉
                 <b>C / Shift</b>保留
                 <b>P / Esc</b>暫停
+                <b>M</b>音樂
             </div>
         </div>
     </div>
@@ -228,6 +232,7 @@
     </div>
 
     <script src="engine.js"></script>
+    <script src="music.js"></script>
     <script src="tetris2.js"></script>
 </body>
 </html>
