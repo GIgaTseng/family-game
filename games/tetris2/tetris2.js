@@ -195,8 +195,8 @@ function release(action) {
 // 用 e.code 而不是 e.key，注音輸入法開著時也能操作
 const KEYS = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-    ArrowDown: 'soft', KeyS: 'soft', Space: 'hard', KeyW: 'hard',
-    ArrowUp: 'cw', KeyX: 'cw', KeyJ: 'cw', KeyZ: 'ccw', KeyK: 'ccw',
+    ArrowDown: 'soft', KeyS: 'soft', ArrowUp: 'hard', KeyW: 'hard', Space: 'hard',
+    KeyX: 'cw', KeyJ: 'cw', KeyZ: 'ccw', KeyK: 'ccw',
     KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold',
 };
 
@@ -213,7 +213,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => release(KEYS[e.code]));
 
-for (const button of document.querySelectorAll('#touch button')) {
+for (const button of document.querySelectorAll('#touch button[data-act=hold], #turn button')) {
     const action = button.dataset.act;
     button.addEventListener('pointerdown', e => {
         e.preventDefault();
@@ -229,6 +229,49 @@ for (const button of document.querySelectorAll('#touch button')) {
     }
     button.addEventListener('contextmenu', e => e.preventDefault());
 }
+
+// 十字鈕：手指不離開也能滑到別的方向。滑到「上」不算，避免不小心瞬間落下。
+const dpad = $('dpad');
+let dpadPointer = null;
+let dpadAction = null;
+
+function setDpad(action) {
+    if (action === dpadAction) return;
+    if (dpadAction) release(dpadAction);
+    dpadAction = action;
+    for (const button of dpad.querySelectorAll('button')) button.classList.toggle('on', button.dataset.act === action);
+    if (action) press(action);
+}
+
+function dpadDirection(e) {
+    const box = dpad.getBoundingClientRect();
+    const x = e.clientX - box.left - box.width / 2;
+    const y = e.clientY - box.top - box.height / 2;
+    if (Math.hypot(x, y) < box.width * 0.12) return null;
+    if (Math.abs(x) > Math.abs(y)) return x < 0 ? 'left' : 'right';
+    return y < 0 ? 'hard' : 'soft';
+}
+
+dpad.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (dpadPointer !== null) return;
+    dpadPointer = e.pointerId;
+    dpad.setPointerCapture(e.pointerId);
+    setDpad(dpadDirection(e));
+});
+dpad.addEventListener('pointermove', e => {
+    if (e.pointerId !== dpadPointer) return;
+    const action = dpadDirection(e);
+    if (action && action !== 'hard') setDpad(action);
+});
+for (const type of ['pointerup', 'pointercancel']) {
+    dpad.addEventListener(type, e => {
+        if (e.pointerId !== dpadPointer) return;
+        dpadPointer = null;
+        setDpad(null);
+    });
+}
+dpad.addEventListener('contextmenu', e => e.preventDefault());
 
 $('start').addEventListener('click', startOrResume);
 $('pause').addEventListener('click', togglePause);

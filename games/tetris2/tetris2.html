@@ -89,12 +89,44 @@
         #start { background: #a63fd6; font-size: 18px; font-weight: 600; padding: 12px 24px; }
         #keys { font-size: 13px; line-height: 1.5; color: #a99cce; }
         #keys b { display: block; color: #f2effa; font-weight: 600; }
-        #touch { display: none; width: 100%; max-width: 460px; padding: 10px 10px 14px; gap: 8px; grid-template-columns: repeat(4, 1fr); }
-        #touch button { height: 56px; font-size: 16px; font-weight: 600; }
-        #touch .drop { background: #a63fd6; }
-        #touch [data-act=soft] { grid-column: span 2; }
+        /* 觸控按鈕：左邊十字鈕，右邊兩顆旋轉鈕（右上順時針、左下逆時針） */
+        #touch {
+            --b: clamp(44px, 14vw, 56px);
+            display: none;
+            width: 100%;
+            max-width: 460px;
+            padding: 12px 12px 16px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #touch button { font-weight: 600; }
+        #dpad {
+            display: grid;
+            grid-template: repeat(3, var(--b)) / repeat(3, var(--b));
+            touch-action: none;
+        }
+        #dpad::before { content: ""; grid-area: 2 / 2; background: #352c55; }
+        #dpad button { font-size: 24px; }
+        #dpad [data-act=hard] { grid-area: 1 / 2; border-radius: 10px 10px 0 0; }
+        #dpad [data-act=left] { grid-area: 2 / 1; border-radius: 10px 0 0 10px; }
+        #dpad [data-act=right] { grid-area: 2 / 3; border-radius: 0 10px 10px 0; }
+        #dpad [data-act=soft] { grid-area: 3 / 2; border-radius: 0 0 10px 10px; }
+        #touch [data-act=hold] { align-self: flex-start; font-size: 13px; padding: 10px 8px; white-space: nowrap; border-radius: 20px; }
+        #turn { position: relative; width: calc(var(--b) * 2.6); height: calc(var(--b) * 2.2); }
+        #turn button {
+            position: absolute;
+            width: calc(var(--b) * 1.25);
+            height: calc(var(--b) * 1.25);
+            border-radius: 50%;
+            background: #a63fd6;
+            font-size: 30px;
+            line-height: 1;
+        }
+        #turn button.on { background: #d07af5; }
+        #turn [data-act=cw] { right: 0; top: 0; }
+        #turn [data-act=ccw] { left: 0; bottom: 0; }
         @media (pointer: coarse), (max-width: 600px) {
-            #touch { display: grid; }
+            #touch { display: flex; }
             #keys { display: none; }
         }
         @media (max-width: 600px) {
@@ -119,17 +151,11 @@
                 position: fixed;
                 left: 0; right: 0; bottom: 0;
                 max-width: none;
-                grid-template-columns: 84px 84px 1fr 84px 84px;
+                align-items: flex-end;
                 pointer-events: none;
             }
-            #touch button { pointer-events: auto; font-size: 15px; }
-            #touch [data-act=left] { grid-area: 2 / 1; }
-            #touch [data-act=right] { grid-area: 2 / 2; }
-            #touch [data-act=soft] { grid-area: 3 / 1 / auto / span 2; }
-            #touch [data-act=hold] { grid-area: 1 / 4 / auto / span 2; }
-            #touch [data-act=ccw] { grid-area: 2 / 4; }
-            #touch [data-act=cw] { grid-area: 2 / 5; }
-            #touch [data-act=hard] { grid-area: 3 / 4 / auto / span 2; }
+            #dpad, #touch button { pointer-events: auto; }
+            #touch [data-act=hold] { position: absolute; right: 12px; bottom: calc(var(--b) * 2.2 + 32px); }
         }
     </style>
 </head>
@@ -162,9 +188,9 @@
             <div id="keys">
                 <b>← → / A D</b>移動
                 <b>↓ / S</b>加速下降
-                <b>空白鍵 / W</b>快速落下
-                <b>↑ / X / J</b>右轉
-                <b>Z / K</b>左轉
+                <b>↑ / W / 空白鍵</b>快速落下
+                <b>X / J</b>順時針轉
+                <b>Z / K</b>逆時針轉
                 <b>C / Shift</b>保留
                 <b>P / Esc</b>暫停
             </div>
@@ -172,13 +198,17 @@
     </div>
 
     <div id="touch">
+        <div id="dpad">
+            <button data-act="hard" aria-label="快速落下">↑</button>
+            <button data-act="left" aria-label="左移">←</button>
+            <button data-act="right" aria-label="右移">→</button>
+            <button data-act="soft" aria-label="加速下降">↓</button>
+        </div>
         <button data-act="hold">保留</button>
-        <button data-act="ccw">↺ 左轉</button>
-        <button data-act="cw">↻ 右轉</button>
-        <button data-act="hard" class="drop">快速落下</button>
-        <button data-act="left" aria-label="左移">←</button>
-        <button data-act="right" aria-label="右移">→</button>
-        <button data-act="soft">↓ 加速下降</button>
+        <div id="turn">
+            <button data-act="cw" aria-label="順時針轉">↻</button>
+            <button data-act="ccw" aria-label="逆時針轉">↺</button>
+        </div>
     </div>
 
     <script src="engine.js"></script>
