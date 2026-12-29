@@ -95,7 +95,8 @@
             display: none;
             width: 100%;
             max-width: 460px;
-            padding: 12px 12px 16px;
+            position: relative;
+            padding: 24px 12px 16px;
             justify-content: space-between;
             align-items: center;
         }
@@ -111,7 +112,17 @@
         #dpad [data-act=left] { grid-area: 2 / 1; border-radius: 10px 0 0 10px; }
         #dpad [data-act=right] { grid-area: 2 / 3; border-radius: 0 10px 10px 0; }
         #dpad [data-act=soft] { grid-area: 3 / 2; border-radius: 0 0 10px 10px; }
-        #touch [data-act=hold] { align-self: flex-start; font-size: 13px; padding: 10px 8px; white-space: nowrap; border-radius: 20px; }
+        /* 放在十字鈕「上」和順時針鈕之間的空位 */
+        #touch [data-act=hold] {
+            position: absolute;
+            top: 8px;
+            left: calc(50% + var(--b) * .375);
+            transform: translateX(-50%);
+            width: calc(var(--b) * 2.4);
+            height: var(--b);
+            border-radius: 28px;
+            font-size: 18px;
+        }
         #turn { position: relative; width: calc(var(--b) * 2.6); height: calc(var(--b) * 2.2); }
         #turn button {
             position: absolute;
@@ -155,7 +166,12 @@
                 pointer-events: none;
             }
             #dpad, #touch button { pointer-events: auto; }
-            #touch [data-act=hold] { position: absolute; right: 12px; bottom: calc(var(--b) * 2.2 + 32px); }
+            #touch [data-act=hold] {
+                top: auto; left: auto; right: 12px;
+                bottom: calc(var(--b) * 2.2 + 32px);
+                transform: none;
+                width: calc(var(--b) * 2.6);
+            }
         }
     </style>
 </head>
