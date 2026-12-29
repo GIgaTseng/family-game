@@ -1,0 +1,28 @@
+# /etc/systemd/system/tetris-versus.service
+[Unit]
+Description=Tetris T-Spin versus matchmaking (WebSocket)
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/srv/tetris-versus
+Environment=PYTHONDONTWRITEBYTECODE=1 PORT=8090
+ExecStart=/srv/tetris-versus/venv/bin/python server.py
+Restart=always
+RestartSec=3
+MemoryMax=128M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
