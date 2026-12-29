@@ -5,6 +5,7 @@ const HIDDEN = 4;
 const LOCK_DELAY = 500;      // 落地後可再移動或旋轉的時間（毫秒）
 const MAX_LOCK_RESETS = 15;  // 避免一直旋轉而永遠不固定
 const CLEAR_TIME = 220;
+const SOFT_DROP_INTERVAL = 70;  // 加速下降每格的時間，要慢到途中還能移動和旋轉
 
 const SHAPES = {
     I: ['....', 'XXXX', '....', '....'],
@@ -84,7 +85,7 @@ class Game {
     gravity() {
         const l = Math.min(this.level, 20) - 1;
         const normal = 1000 * Math.pow(0.8 - l * 0.007, l);
-        return this.softDrop ? Math.min(normal, 40) : normal;
+        return this.softDrop ? Math.min(normal, SOFT_DROP_INTERVAL) : normal;
     }
 
     fillQueue() {
@@ -267,8 +268,9 @@ class Game {
             if (this.lockTimer >= LOCK_DELAY) this.lock();
             return;
         }
-        this.dropTimer += dt;
         const interval = this.gravity();
+        // 剛按下加速時，先前累積的時間最多只算一格，否則會一次掉很多格
+        this.dropTimer = Math.min(this.dropTimer, interval) + dt;
         while (this.dropTimer >= interval && this.moveBy(0, 1)) {
             this.dropTimer -= interval;
             if (this.softDrop) this.score++;
