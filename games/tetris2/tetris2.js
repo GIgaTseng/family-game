@@ -4,6 +4,7 @@ const REPEAT_DELAY = 160;  // 按住左右鍵多久後開始連續移動
 const REPEAT_RATE = 40;
 const BEST_KEY = 'tetris2-best';
 const MUSIC_KEY = 'tetris2-music';
+const SOUND_KEY = 'tetris2-sound';
 
 const $ = id => document.getElementById(id);
 const boardCanvas = $('board');
@@ -11,6 +12,8 @@ const nextCanvas = $('next');
 const holdCanvas = $('hold');
 
 const music = new Music();
+const sound = new Sound();
+try { sound.enabled = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* 使用預設值 */ }
 const MUSIC_CHOICES = [...Object.keys(TRACKS), 'off'];
 let musicChoice = MUSIC_CHOICES[0];
 try {
@@ -171,6 +174,17 @@ function updateMusic() {
     else music.pause();
 }
 
+function updateSound() {
+    $('sound').textContent = `音效：${sound.enabled ? '開' : '關'}`;
+}
+
+function toggleSound() {
+    sound.enabled = !sound.enabled;
+    try { localStorage.setItem(SOUND_KEY, sound.enabled ? 'on' : 'off'); } catch { /* 無法儲存就只在這次有效 */ }
+    updateSound();
+    $('sound').blur();
+}
+
 // 依序切換：經典、街機、關
 function nextMusic() {
     musicChoice = MUSIC_CHOICES[(MUSIC_CHOICES.indexOf(musicChoice) + 1) % MUSIC_CHOICES.length];
@@ -180,9 +194,14 @@ function nextMusic() {
 }
 
 function startOrResume() {
+    sound.unlock();
     if (state !== 'paused') {
         game = new Game();
-        game.onClear = showPopup;
+        game.onLock = hard => sound.land(hard);
+        game.onClear = result => {
+            showPopup(result);
+            if (result.count) sound.clear(result.count, result.count === 4 || result.spin !== 'none');
+        };
     }
     $('start').blur();  // 避免空白鍵再次觸發按鈕
     setState('playing');
@@ -305,6 +324,7 @@ dpad.addEventListener('contextmenu', e => e.preventDefault());
 $('start').addEventListener('click', startOrResume);
 $('pause').addEventListener('click', togglePause);
 $('music').addEventListener('click', nextMusic);
+$('sound').addEventListener('click', toggleSound);
 window.addEventListener('blur', () => { if (state === 'playing') setState('paused'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') setState('paused'); });
 window.addEventListener('resize', layout);
@@ -327,6 +347,7 @@ function loop(time) {
     requestAnimationFrame(loop);
 }
 
+updateSound();
 setState('ready');
 layout();
 requestAnimationFrame(loop);

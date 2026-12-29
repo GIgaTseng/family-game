@@ -66,6 +66,7 @@ class Game {
     constructor(random = Math.random) {
         this.random = random;
         this.onClear = () => {};
+        this.onLock = () => {};
         this.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         this.queue = [];
         this.hold = null;
@@ -184,7 +185,7 @@ class Game {
         const distance = this.ghostY() - this.piece.y;
         if (distance > 0) this.moveBy(0, distance);
         this.score += distance * 2;
-        this.lock();
+        this.lock(true);
         return true;
     }
 
@@ -210,12 +211,13 @@ class Game {
         return front || this.lastKick === 4 ? 'full' : 'mini';
     }
 
-    lock() {
+    lock(hard = false) {
         const spin = this.detectTSpin();
         const cells = this.cells(this.piece);
         for (const [x, y] of cells) if (y >= 0) this.board[y][x] = this.piece.type;
         const rows = [];
         this.board.forEach((row, y) => { if (row.every(Boolean)) rows.push(y); });
+        this.onLock(hard);
         this.award(spin, rows.length);
         if (rows.length) {
             this.clearing = { rows, time: 0 };

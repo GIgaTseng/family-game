@@ -29,7 +29,7 @@
             justify-content: space-between;
         }
         header a { color: #c9bfe8; text-decoration: none; font-size: 15px; padding: 8px 0; }
-        header button { font-size: 14px; padding: 7px 12px; }
+        header button { font-size: 14px; padding: 7px 10px; }
         button {
             font-family: inherit;
             color: #f2effa;
@@ -142,6 +142,8 @@
         }
         @media (max-width: 600px) {
             #game { gap: 6px; }
+            header a { font-size: 14px; }
+            header button { font-size: 13px; padding: 7px 6px; }
             .side { width: 58px; }
             .value { font-size: 15px; }
             .label { font-size: 12px; }
@@ -179,6 +181,7 @@
     <header>
         <a href="/">← 回首頁</a>
         <div>
+            <button id="sound">音效：開</button>
             <button id="music">音樂：經典</button>
             <button id="pause">暫停</button>
         </div>
@@ -233,6 +236,7 @@
 
     <script src="engine.js"></script>
     <script src="music.js"></script>
+    <script src="sound.js"></script>
     <script src="tetris2.js"></script>
 </body>
 </html>
