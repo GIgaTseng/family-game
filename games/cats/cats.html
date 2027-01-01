@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>貓咪數獨</title>
+    <link rel="icon" href="/image/cats.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/image/cats.svg">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; margin: 0; }
+        body {
+            background: #171326;
+            color: #f2effa;
+            font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        [hidden] { display: none !important; }
+        header {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header a { color: #c9bfe8; text-decoration: none; font-size: 15px; padding: 10px 0; }
+        button {
+            font: inherit;
+            color: #f2effa;
+            background: #352c55;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-height: 44px;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        button:active { background: #5a4a92; }
+        button:disabled { opacity: .4; cursor: default; }
+        button.main { background: #a63fd6; font-weight: 600; }
+        :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+        main { max-width: 720px; margin: 0 auto; padding: 0 12px 24px; }
+
+        /* 選關 */
+        #menu h1 { font-size: 28px; margin: 8px 0 4px; }
+        #menu > p { margin: 0 0 20px; color: #c9bfe8; line-height: 1.6; }
+        #menu h2 { font-size: 17px; margin: 22px 0 10px; }
+        #menu h2 span { font-weight: 400; font-size: 14px; color: #a99cce; margin-left: 8px; }
+        .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+        .levels button { padding: 8px 4px; min-height: 60px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .levels small { display: block; font-size: 12px; font-weight: 400; color: #c9bfe8; }
+        .levels .done { background: #2c6b4b; }
+        .levels .done small { color: #d3f2e1; }
+        .levels .going { box-shadow: inset 0 0 0 2px #a63fd6; }
+
+        /* 遊戲 */
+        #play { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        #bar { width: var(--size); display: flex; justify-content: space-between; align-items: baseline; }
+        #bar h1 { font-size: 20px; margin: 0; }
+        #bar div { font-size: 16px; color: #c9bfe8; font-variant-numeric: tabular-nums; }
+        #bar span { margin-left: 14px; }
+        #play { --size: min(calc(100vw - 24px), 560px, max(260px, calc(100dvh - 290px))); }
+        #board {
+            width: var(--size);
+            height: var(--size);
+            display: grid;
+            background: #171326;
+            border: 2px solid #171326;
+            border-radius: 6px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .cell {
+            position: relative;
+            min-width: 0;
+            min-height: 0;
+            padding: 0;
+            border: 0 solid #171326;
+            border-radius: 0;
+            background: var(--c);
+            box-shadow: inset 0 0 0 .5px rgba(23, 19, 38, .5);
+            touch-action: none;
+        }
+        .cell:active { background: var(--c); }
+        .cell.top { border-top-width: 3px; }
+        .cell.left { border-left-width: 3px; }
+        .cell:focus-visible { outline-offset: -4px; outline-color: #171326; z-index: 1; }
+        .cell svg { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+        .cell.x .cross, .cell.auto .cross, .cell.cat .face { display: block; }
+        .cell.auto .cross { opacity: .5; }
+        .cell.cat .face { animation: hop .22s ease-out; }
+        .cell.bad { background: #171326; box-shadow: inset 0 0 0 3px #ff5a5a; }
+        .cell.look { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #171326; }
+        .won .cell.cat .face { animation: cheer .6s ease-in-out calc(var(--r) * 70ms) 2; }
+        @keyframes hop { from { transform: scale(.5); } 70% { transform: scale(1.1); } }
+        @keyframes cheer { 50% { transform: translateY(-14%) rotate(8deg); } }
+        @media (prefers-reduced-motion: reduce) { .cell .face { animation: none !important; } }
+        #say {
+            width: var(--size);
+            min-height: 48px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #d3caea;
+        }
+        #say b { color: #fff; }
+        .tools { width: var(--size); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .tools button { padding: 10px 2px; font-size: 15px; }
+        .tools .main { grid-column: span 2; }
+        #auto { display: flex; align-items: center; gap: 8px; width: var(--size); min-height: 44px; font-size: 15px; cursor: pointer; }
+        #auto input { width: 20px; height: 20px; accent-color: #a63fd6; margin: 0; }
+
+        dialog {
+            width: min(92vw, 420px);
+            color: #f2effa;
+            background: #241d3d;
+            border: 0;
+            border-radius: 14px;
+            padding: 22px;
+        }
+        dialog::backdrop { background: rgba(13, 10, 24, .75); }
+        dialog h2 { margin: 0 0 12px; font-size: 21px; }
+        dialog ul { margin: 0 0 14px; padding-left: 20px; line-height: 1.8; }
+        dialog p { margin: 0 0 18px; line-height: 1.7; color: #d3caea; }
+        dialog button { width: 100%; }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="cat" viewBox="0 0 100 100">
+            <g stroke="#2b2238" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                <path fill="#fffaf0" d="M17 46 L19 14 Q20 10 24 13 L41 26 Q50 24 59 26 L76 13 Q80 10 81 14 L83 46 Q90 88 50 88 Q10 88 17 46Z"/>
+                <path fill="#f29a3f" stroke="none" d="M19.500 44 L21.500 16 L40 29 Q46 27.500 47 28 Q45 46 33 50 Q24 52 19.500 44Z"/>
+                <path fill="#5b4a52" stroke="none" d="M80.500 44 L78.500 16 L60 29 L57 28.300 Q59 42 69 45 Q76 47 80.500 44Z"/>
+                <path fill="none" stroke-width="3.500" d="M44 68 Q47 73 50 68 Q53 73 56 68 M8 58 L22 61 M8 70 L22 68 M92 58 L78 61 M92 70 L78 68"/>
+            </g>
+            <ellipse cx="35" cy="54" rx="5.500" ry="7" fill="#2b2238"/><ellipse cx="65" cy="54" rx="5.500" ry="7" fill="#2b2238"/>
+            <circle cx="37" cy="51" r="2" fill="#fff"/><circle cx="67" cy="51" r="2" fill="#fff"/>
+            <path fill="#ec7f92" d="M46 62h8l-4 5z"/>
+        </symbol>
+        <symbol id="cross" viewBox="0 0 100 100">
+            <path d="M32 32 68 68M68 32 32 68" stroke="#171326" stroke-width="10" stroke-linecap="round"/>
+        </symbol>
+    </svg>
+
+    <header>
+        <a id="home" href="/">← 回首頁</a>
+        <button id="back" hidden>← 選關</button>
+        <button id="help">玩法</button>
+    </header>
+
+    <main id="menu">
+        <h1>貓咪數獨</h1>
+        <p id="total"></p>
+        <div id="groups"></div>
+    </main>
+
+    <main id="play" hidden>
+        <div id="bar"><h1 id="title"></h1><div><span id="count"></span><span id="time"></span></div></div>
+        <div id="board" role="group" aria-label="盤面"></div>
+        <div id="say" role="status"></div>
+        <div class="tools" id="tools">
+            <button id="undo">復原</button>
+            <button id="clear">清空</button>
+            <button id="hint" class="main">提示</button>
+        </div>
+        <div class="tools" id="after" hidden>
+            <button id="again">再玩一次</button>
+            <button id="list">選關</button>
+            <button id="next" class="main">下一關</button>
+        </div>
+        <label id="auto"><input type="checkbox">放貓後自動打叉</label>
+    </main>
+
+    <dialog id="rules">
+        <h2>怎麼玩</h2>
+        <ul>
+            <li>每一橫列、每一直行都剛好一隻貓</li>
+            <li>每一種顏色都剛好一隻貓</li>
+            <li>貓和貓不能相鄰，斜的也不行</li>
+        </ul>
+        <p>點一下打叉，再點一下放貓，第三下清掉。按住滑過去可以連續打叉。每一關只有一個答案，不用猜就能解開。</p>
+        <button class="main" id="ok">開始玩</button>
+    </dialog>
+
+    <script src="logic.js"></script>
+    <script src="levels.js"></script>
+    <script src="cats.js"></script>
+</body>
+</html>
