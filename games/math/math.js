@@ -249,6 +249,7 @@
         };
         const confirmSubmit = () => { const k = E.ans.filter(a => a === '').length; confirmBox(k ? `還有 ${k} 題沒寫。確定要交卷嗎？` : '25 題都寫完了。要交卷嗎？', '交卷', submit); };
         if (choice) { on('[data-i]', b => { E.ans[E.cur] = Number(b.dataset.i); save(); app.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('sel', x === b)); }); on('#nx', fwd); } else typing(E.ans[E.cur], v => { E.ans[E.cur] = v; save(); }, fwd);
+        const nums = $('.nums'), cur = $('.nums .cur'); nums.scrollLeft = cur.offsetLeft - nums.offsetLeft - (nums.clientWidth - cur.offsetWidth) / 2;
         on('[data-n]', b => to(Number(b.dataset.n))); on('#prev', () => to(E.cur - 1)); on('#pen', scratch); on('#sub', confirmSubmit);
         const tick = () => { const s = Math.max(0, Math.ceil(leftMs() / 1000)); $('#t').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (!s) submit(); };
         tick(); every(tick, 1000);

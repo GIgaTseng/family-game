@@ -53,7 +53,7 @@ h3 { font-size: 17px; }
 /* 作業紙 */
 .paper { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 18px; }
 .paper + .paper { margin-top: 14px; }
-.paper svg[role=img] { display: block; width: 100%; max-width: 340px; max-height: 210px; margin: 10px auto 0; }
+.paper svg[role=img] { display: block; width: 100%; max-width: 370px; max-height: 230px; margin: 10px auto 0; }
 .two { display: grid; gap: 14px; align-items: start; }
 .two > *, .hero > * { min-width: 0; }
 .two .paper + .paper { margin-top: 0; }
@@ -127,6 +127,23 @@ dialog::backdrop { background: rgba(8, 15, 30, .7); }
     .two .side.keys { position: sticky; bottom: 0; background: var(--night); padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
     .pad button { min-height: 46px; }
     .pad { gap: 6px; }
-    #fb { scroll-margin-bottom: 300px; }
+    #fb { scroll-margin-bottom: 260px; }
+}
+/* 手機：題目、圖、答案框和數字鍵盤盡量排進同一個畫面 */
+@media (max-width: 559px) {
+    .top:has(+ .queue) { min-height: 38px; margin-bottom: 0; } .top:has(+ .queue) > * { min-height: 38px; padding-top: 5px; padding-bottom: 5px; }
+    .queue { margin-bottom: 4px; } .queue svg { width: 22px; }
+    .nums { display: flex; overflow-x: auto; margin-bottom: 8px; } .nums button { flex: 0 0 44px; }
+    .two:has(> .sheet) { gap: 6px; }
+    .sheet { padding: 10px 14px; }
+    .queue + .two .sheet .tag { display: none; }
+    .sheet .q { font-size: 18px; line-height: 1.45; }
+    .sheet > svg[role=img] { max-height: 172px; margin-top: 4px; }
+    .sheet .ans { margin-top: 6px; }
+    .sheet .ans output { min-height: 44px; padding: 3px 12px; }
+    .sheet .opts { margin-top: 10px; gap: 7px; } .sheet .opts button { min-height: 48px; }
+    .two .side.keys { padding: 5px 0 max(5px, env(safe-area-inset-bottom)); }
+    .side .acts { margin: 0 0 5px !important; } .side .acts button { min-height: 42px; padding: 5px; }
+    .side .pad { gap: 5px; } .side .pad button { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
